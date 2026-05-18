@@ -1,0 +1,17 @@
+package com.example.helloworld
+
+import android.app.Application
+import io.branch.referral.Branch
+import io.branch.referral.BranchLogger
+
+class HelloWorldApplication : Application() {
+    override fun onCreate() {
+        super.onCreate()
+
+        // Enable Branch logging for debugging (remove in production)
+        Branch.enableLogging(BranchLogger.BranchLogLevel.VERBOSE);
+
+        // Initialize Branch automatically
+        Branch.getAutoInstance(this)
+    }
+}
