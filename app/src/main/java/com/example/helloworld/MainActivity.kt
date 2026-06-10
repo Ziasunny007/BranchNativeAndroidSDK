@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,6 +21,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.helloworld.ui.theme.HelloWorldTheme
 import io.branch.referral.Branch
+import io.branch.referral.util.BranchEvent
+import io.branch.referral.util.BRANCH_STANDARD_EVENT
+import io.branch.referral.util.CurrencyType
 import org.json.JSONObject
 
 class MainActivity : ComponentActivity() {
@@ -44,6 +48,33 @@ class MainActivity : ComponentActivity() {
 
                         // 3. This Text widget reads the state. Whenever branchDataState changes, this updates!
                         Text(text = branchDataState.value)
+
+                        Spacer(modifier = Modifier.height(24.dp))
+
+                        // Branch Event Buttons
+                        Text(text = "Trigger Branch Events:", modifier = Modifier.padding(bottom = 8.dp))
+
+                        Button(onClick = { trackSimpleEvent() }) {
+                            Text("Track Simple Event")
+                        }
+
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        Button(onClick = { trackPurchaseEvent() }) {
+                            Text("Track Purchase Event")
+                        }
+
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        Button(onClick = { trackAddToCartEvent() }) {
+                            Text("Track Add to Cart")
+                        }
+
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        Button(onClick = { trackCustomEvent() }) {
+                            Text("Track Custom Event")
+                        }
                     }
                 }
             }
@@ -98,6 +129,70 @@ class MainActivity : ComponentActivity() {
                 branchDataState.value = referringParams.toString(4)
             }
         }.reInit()
+    }
+
+    // ========== BRANCH EVENT TRACKING FUNCTIONS ==========
+
+    /**
+     * Example 1: Simple Event with no parameters
+     * Use case: Track basic actions like "Screen Viewed", "Button Clicked"
+     */
+    private fun trackSimpleEvent() {
+        BranchEvent(BRANCH_STANDARD_EVENT.VIEW_ITEM)
+            .logEvent(this)
+
+        Log.i("BranchSDK_Event", "Simple event logged: VIEW_ITEM")
+    }
+
+    /**
+     * Example 2: Purchase Event with full commerce data
+     * Use case: Track completed purchases for revenue analytics
+     */
+    private fun trackPurchaseEvent() {
+        BranchEvent(BRANCH_STANDARD_EVENT.PURCHASE)
+            .setTransactionID("TXN-12345")
+            .setCurrency(CurrencyType.USD)
+            .setRevenue(99.99)
+            .setShipping(5.0)
+            .setTax(8.5)
+            .setCoupon("SUMMER2026")
+            .addCustomDataProperty("payment_method", "credit_card")
+            .addCustomDataProperty("order_notes", "Gift wrap requested")
+            .logEvent(this)
+
+        Log.i("BranchSDK_Event", "Purchase event logged: $99.99")
+    }
+
+    /**
+     * Example 3: Add to Cart Event
+     * Use case: Track when users add items to cart (conversion funnel)
+     */
+    private fun trackAddToCartEvent() {
+        BranchEvent(BRANCH_STANDARD_EVENT.ADD_TO_CART)
+            .addCustomDataProperty("product_name", "Wireless Headphones")
+            .addCustomDataProperty("sku", "SKU-HEADPHONE-001")
+            .addCustomDataProperty("price", "149.99")
+            .addCustomDataProperty("quantity", "1")
+            .addCustomDataProperty("category", "electronics")
+            .logEvent(this)
+
+        Log.i("BranchSDK_Event", "Add to Cart event logged")
+    }
+
+    /**
+     * Example 4: Custom Event with custom name
+     * Use case: Track app-specific actions not covered by standard events
+     */
+    private fun trackCustomEvent() {
+        BranchEvent("LEVEL_COMPLETE_Sunny")  // Custom event name
+            .setDescription("User completed level 5")
+            .addCustomDataProperty("level_number", "5")
+            .addCustomDataProperty("score", "9500")
+            .addCustomDataProperty("time_taken_seconds", "120")
+            .addCustomDataProperty("difficulty", "hard")
+            .logEvent(this)
+
+        Log.i("BranchSDK_Event", "Custom event logged: LEVEL_COMPLETE_Sunny")
     }
 }
 
